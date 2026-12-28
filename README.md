@@ -380,6 +380,10 @@ Vitest covers the egress proxy, storage layer, and API surface. VPC and
 Mesh test stubs are included but commented out — see the `describe.skip(...)`
 blocks at the bottom of `tests/egress.test.ts` for the planned shape.
 
+`npm run lint` checks the code with Oxlint. Linting needs Node.js 22.18 or
+later, or 24 or later; building and deploying do not. The rules are in
+`oxlint.config.ts`, so change them to suit your copy.
+
 ## Common pitfalls
 
 A handful of edge cases that bite people, most of them around the
