@@ -162,7 +162,7 @@ function runWrangler(args, options = {}) {
       cwd: scratchDir,
       ...options,
     });
-  } catch (err) {
+  } catch {
     console.error(
       "[ensure-kv] wrangler invocation failed. If the error above mentions multiple accounts, set CLOUDFLARE_ACCOUNT_ID before running:\n" +
         "  export CLOUDFLARE_ACCOUNT_ID=<your-account-id>\n" +
