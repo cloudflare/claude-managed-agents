@@ -14,7 +14,6 @@ import { useViewNavigate } from "../App";
 // without leaking into other views.
 export function DocView({ slug }: { slug: string }) {
   const doc = findDoc(slug);
-  const navigate = useViewNavigate();
 
   if (!doc) {
     return (
@@ -25,6 +24,12 @@ export function DocView({ slug }: { slug: string }) {
       />
     );
   }
+
+  return <DocContent doc={doc} />;
+}
+
+function DocContent({ doc }: { doc: DocPage }) {
+  const navigate = useViewNavigate();
 
   const html = useMemo(
     () =>
@@ -40,13 +45,13 @@ export function DocView({ slug }: { slug: string }) {
 
   // Reset scroll when switching between docs. The scrollable element is
   // `.app-main` (the window itself doesn't scroll), so window.scrollTo in
-  // useViewNavigate is a no-op here. Watching `slug` covers sidebar clicks,
+  // useViewNavigate is a no-op here. Watching `doc.slug` covers sidebar clicks,
   // prev/next pager, and inline doc-to-doc links.
   useEffect(() => {
     const main = document.querySelector(".app-main");
     if (main) main.scrollTo({ top: 0, behavior: "auto" });
     else if (typeof window !== "undefined") window.scrollTo(0, 0);
-  }, [slug]);
+  }, [doc.slug]);
 
   // Authors write inter-doc links as `/docs/<slug>` (renders fine on
   // GitHub via the markdown rewrite, and is a real URL in the dashboard).

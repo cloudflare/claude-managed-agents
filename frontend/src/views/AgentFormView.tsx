@@ -213,8 +213,15 @@ export function AgentFormView({ agentId, navigate }: { agentId?: string; navigat
       // a working baseline they can edit. Default-on for both backends;
       // unchecking the box strips the preamble out.
       toggleDefaults(backend, true).catch(() => {});
-      return;
     }
+    // Only on mount: `onBackendChange` handles later backend switches.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [agentId]);
+
+  useEffect(() => {
+    // Wait for the catalog. Without it every stock and server-side tool looks
+    // disabled, and saving the form would turn them off.
+    if (!agentId || !catalogLoaded) return;
     Promise.all([
       api.agent(agentId),
       api.agentBackend(agentId).catch(() => null),
@@ -298,7 +305,7 @@ export function AgentFormView({ agentId, navigate }: { agentId?: string; navigat
         }
       })
       .catch((err: Error) => push(err.message, "error"));
-  }, [agentId, push]);
+  }, [agentId, catalogLoaded, serverSideNames, toolCatalog.microvmStock, push]);
 
   // Reset catalog selection on backend switch — it's safer than mapping
   // by name since "read" etc. mean different things across backends.
