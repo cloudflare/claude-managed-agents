@@ -451,6 +451,8 @@ export function makeDb(): D1Database & { _tables: FakeTables } {
 // ---- Env factory ----
 
 export interface FakeEnv {
+  EMAIL_DOMAIN?: string;
+  EMAIL_FORWARD?: string;
   DB: ReturnType<typeof makeDb>;
   SECRETS: ReturnType<typeof makeKv>;
   EGRESS_POLICIES: ReturnType<typeof makeKv>;
