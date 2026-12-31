@@ -385,6 +385,9 @@ blocks at the bottom of `tests/egress.test.ts` for the planned shape.
 24.11 or later; building and deploying do not. The lint rules are in
 `vite.config.ts`, so change them to suit your copy.
 
+`npm run build` rebuilds the dashboard only when its files changed. To force a
+rebuild, delete `node_modules/.vite/task-cache`.
+
 ## Common pitfalls
 
 A handful of edge cases that bite people, most of them around the

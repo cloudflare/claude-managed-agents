@@ -38,6 +38,20 @@ export default defineConfig({
     },
   },
 
+  run: {
+    tasks: {
+      // `npm run build` runs this after `prebuild`.
+      "build:dashboard": {
+        command: "vite build",
+        cache: {
+          env: ["NODE_ENV", "VITE_*"],
+          input: [{ auto: true }, "!public/**"],
+          output: ["public/**"],
+        },
+      },
+    },
+  },
+
   // The settings below are for `npm test` and `npm run check`. They do not affect the build.
   test: {
     root: __dirname,
