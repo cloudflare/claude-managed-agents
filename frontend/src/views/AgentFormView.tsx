@@ -60,6 +60,9 @@ export function AgentFormView({ agentId, navigate }: { agentId?: string; navigat
   // render.
   const [toolCatalog, setToolCatalog] = useState<ToolCatalogResponse>(EMPTY_CATALOG);
   const [catalogLoaded, setCatalogLoaded] = useState(false);
+  const [catalogFailed, setCatalogFailed] = useState(false);
+  // Without the catalog, saving an existing agent would change its tools.
+  const canSave = !agentId || (catalogLoaded && !catalogFailed);
 
   const fetchDefaults = async (which: AgentBackend): Promise<string> => {
     if (which === "isolate") {
@@ -112,8 +115,8 @@ export function AgentFormView({ agentId, navigate }: { agentId?: string; navigat
   // Fetch the full tool catalog once on mount. The endpoint is cheap
   // (no D1 queries — just iterates static registries and runs binding
   // predicates) but we still de-duplicate by stashing the result in
-  // state. Failure falls through to the empty catalog so the rest of
-  // the form still works — the user just sees no toggles.
+  // state. Failure falls through to the empty catalog so the user can
+  // still create an agent, without toggles. Saving an edit is blocked.
   useEffect(() => {
     api
       .toolCatalog()
@@ -122,6 +125,7 @@ export function AgentFormView({ agentId, navigate }: { agentId?: string; navigat
         setCatalogLoaded(true);
       })
       .catch(() => {
+        setCatalogFailed(true);
         setCatalogLoaded(true);
       });
   }, []);
@@ -631,8 +635,14 @@ export function AgentFormView({ agentId, navigate }: { agentId?: string; navigat
               </div>
             </div>
           </div>
+          {agentId && catalogFailed && (
+            <p role="alert" style={{ fontSize: "0.8125rem", margin: 0 }}>
+              The tool list could not be loaded, so changes cannot be saved. Reload the page to
+              try again.
+            </p>
+          )}
           <div className="actions">
-            <Button variant="primary" onClick={save}>
+            <Button variant="primary" onClick={save} disabled={!canSave}>
               Save Agent
             </Button>
             <Button
