@@ -67,7 +67,7 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.97.1",
+    "@anthropic-ai/sdk": "0.97.0",
     "@cloudflare/codemode": "^0.3.4",
     "@cloudflare/kumo": "^2.0.2",
     "@cloudflare/puppeteer": "^1.1.0",
