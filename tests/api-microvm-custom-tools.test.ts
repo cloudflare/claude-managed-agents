@@ -18,7 +18,7 @@
 // behaviour is deterministic regardless of what live operators have
 // in their file.
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { z } from "zod";
 
 // Same Workers-runtime stubs as `api.test.ts` so the API surface can

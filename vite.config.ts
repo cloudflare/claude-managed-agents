@@ -38,7 +38,13 @@ export default defineConfig({
     },
   },
 
-  // Settings for `npm run check`. They do not affect the build.
+  // The settings below are for `npm test` and `npm run check`. They do not affect the build.
+  test: {
+    root: __dirname,
+    environment: "node",
+    include: ["src/**/*.test.ts", "tests/**/*.test.ts"],
+    globals: false,
+  },
   check: { fmt: false }, // There is no enforced formatter.
   lint: {
     extends: [cloudflare],

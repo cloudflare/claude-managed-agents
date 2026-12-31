@@ -20,7 +20,7 @@
     "lint": "vp lint",
     "lint:fix": "vp lint --fix",
     "test": "vp test run",
-    "test:watch": "vp test",
+    "test:watch": "vp test watch",
     "db:migrate": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote"
   },
@@ -34,7 +34,6 @@
     "typescript": "^5.9.3",
     "vite": "^6.0.0",
     "vite-plus": "1.12.0",
-    "vitest": "5.1.2",
     "wrangler": "^4.76.0"
   },
   "cloudflare": {

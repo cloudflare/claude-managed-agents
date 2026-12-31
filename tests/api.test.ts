@@ -3,7 +3,7 @@
 // and `/api/sessions` endpoints proxy to the Anthropic API — those are
 // covered by smoke tests that stub global fetch.
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 // The Sandbox module pulls in `cloudflare:workers`, which doesn't exist in
 // Node. We replace it with stand-ins that return predictable values so the

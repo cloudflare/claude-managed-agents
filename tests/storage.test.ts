@@ -1,7 +1,7 @@
 // Cron-driven pruning behaviour: events and sessions older than the cutoff
 // must be removed; anything fresher must survive.
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import {
   pruneOlderThan,
   recordWebhookEvent,

@@ -8,7 +8,7 @@
 // deployment. We don't have a working Anthropic API in this environment, so
 // those are tracked separately and not run from this file.
 
-import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vite-plus/test";
 import { applyEgressPolicy, compilePolicy } from "../src/egress/handler";
 import {
   findPolicyForSession,
