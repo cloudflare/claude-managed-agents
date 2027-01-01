@@ -60,6 +60,14 @@ export function AgentFormView({ agentId, navigate }: { agentId?: string; navigat
   // render.
   const [toolCatalog, setToolCatalog] = useState<ToolCatalogResponse>(EMPTY_CATALOG);
   const [catalogLoaded, setCatalogLoaded] = useState(false);
+  const [catalogFailed, setCatalogFailed] = useState(false);
+  // The agent whose saved settings the form shows, and the one that failed to load.
+  const [loadedAgentId, setLoadedAgentId] = useState<string | null>(null);
+  const [failedAgentId, setFailedAgentId] = useState<string | null>(null);
+  // Saving an edit before everything has loaded would overwrite the agent with
+  // the form's default values, backend or tools.
+  const canSave =
+    !agentId || (catalogLoaded && !catalogFailed && loadedAgentId === agentId);
 
   const fetchDefaults = async (which: AgentBackend): Promise<string> => {
     if (which === "isolate") {
@@ -112,8 +120,8 @@ export function AgentFormView({ agentId, navigate }: { agentId?: string; navigat
   // Fetch the full tool catalog once on mount. The endpoint is cheap
   // (no D1 queries — just iterates static registries and runs binding
   // predicates) but we still de-duplicate by stashing the result in
-  // state. Failure falls through to the empty catalog so the rest of
-  // the form still works — the user just sees no toggles.
+  // state. Failure falls through to the empty catalog so the user can
+  // still create an agent, without toggles. Saving an edit is blocked.
   useEffect(() => {
     api
       .toolCatalog()
@@ -122,6 +130,7 @@ export function AgentFormView({ agentId, navigate }: { agentId?: string; navigat
         setCatalogLoaded(true);
       })
       .catch(() => {
+        setCatalogFailed(true);
         setCatalogLoaded(true);
       });
   }, []);
@@ -213,16 +222,25 @@ export function AgentFormView({ agentId, navigate }: { agentId?: string; navigat
       // a working baseline they can edit. Default-on for both backends;
       // unchecking the box strips the preamble out.
       toggleDefaults(backend, true).catch(() => {});
-      return;
     }
-    Promise.all([
-      api.agent(agentId),
-      api.agentBackend(agentId).catch(() => null),
-    ])
+    // Only on mount: `onBackendChange` handles later backend switches.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [agentId]);
+
+  useEffect(() => {
+    // Wait for the catalog. Without it every stock and server-side tool looks
+    // disabled, and saving the form would turn them off.
+    if (!agentId || !catalogLoaded) return;
+    // Ignore the answer for an agent that the form no longer shows.
+    let stale = false;
+    setLoadedAgentId(null);
+    setFailedAgentId(null);
+    Promise.all([api.agent(agentId), api.agentBackend(agentId)])
       .then(async ([a, b]) => {
+        if (stale) return;
         setName(a.name || "");
         setModel(modelId(a.model) || "claude-sonnet-4-6");
-        const resolvedBackend: AgentBackend = b?.backend === "isolate" ? "isolate" : "microvm";
+        const resolvedBackend: AgentBackend = b.backend === "isolate" ? "isolate" : "microvm";
         setBackend(resolvedBackend);
 
         // Detect whether the saved system prompt starts with the
@@ -231,6 +249,7 @@ export function AgentFormView({ agentId, navigate }: { agentId?: string; navigat
         const stored = a.system || "";
         try {
           const defaults = await fetchDefaults(resolvedBackend);
+          if (stale) return;
           if (stored.startsWith(defaults)) {
             if (resolvedBackend === "isolate") setIncludeIsolateDefaults(true);
             else setIncludeMicrovmDefaults(true);
@@ -238,6 +257,7 @@ export function AgentFormView({ agentId, navigate }: { agentId?: string; navigat
         } catch {
           // Defaults endpoint is non-critical; fall through with the
           // stored prompt as-is.
+          if (stale) return;
         }
         setSystemPrompt(stored);
 
@@ -296,9 +316,17 @@ export function AgentFormView({ agentId, navigate }: { agentId?: string; navigat
             ]),
           );
         }
+        setLoadedAgentId(agentId);
       })
-      .catch((err: Error) => push(err.message, "error"));
-  }, [agentId, push]);
+      .catch((err: Error) => {
+        if (stale) return;
+        setFailedAgentId(agentId);
+        push(err.message, "error");
+      });
+    return () => {
+      stale = true;
+    };
+  }, [agentId, catalogLoaded, serverSideNames, toolCatalog.microvmStock, push]);
 
   // Reset catalog selection on backend switch — it's safer than mapping
   // by name since "read" etc. mean different things across backends.
@@ -624,8 +652,14 @@ export function AgentFormView({ agentId, navigate }: { agentId?: string; navigat
               </div>
             </div>
           </div>
+          {agentId && (catalogFailed || failedAgentId === agentId) && (
+            <p role="alert" style={{ fontSize: "0.8125rem", margin: 0 }}>
+              {catalogFailed ? "The tool list" : "The agent"} could not be loaded, so changes
+              cannot be saved. Reload the page to try again.
+            </p>
+          )}
           <div className="actions">
-            <Button variant="primary" onClick={save}>
+            <Button variant="primary" onClick={save} disabled={!canSave}>
               Save Agent
             </Button>
             <Button

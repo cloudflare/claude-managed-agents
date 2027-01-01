@@ -380,6 +380,14 @@ Vitest covers the egress proxy, storage layer, and API surface. VPC and
 Mesh test stubs are included but commented out — see the `describe.skip(...)`
 blocks at the bottom of `tests/egress.test.ts` for the planned shape.
 
+`npm run check` lints the code and checks its types with
+[Vite+](https://viteplus.dev). Checks and tests need Node.js 22.18 or later, or
+24.11 or later; building and deploying do not. The lint rules are in
+`vite.config.ts`, so change them to suit your copy.
+
+`npm run build` rebuilds the dashboard only when its files changed. To force a
+rebuild, delete `node_modules/.vite/task-cache`.
+
 ## Common pitfalls
 
 A handful of edge cases that bite people, most of them around the

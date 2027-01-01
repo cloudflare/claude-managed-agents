@@ -8,7 +8,7 @@
 // deployment. We don't have a working Anthropic API in this environment, so
 // those are tracked separately and not run from this file.
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vite-plus/test";
 import { applyEgressPolicy, compilePolicy } from "../src/egress/handler";
 import {
   findPolicyForSession,
@@ -21,12 +21,11 @@ import type { CompiledPolicy, EgressPolicy } from "../src/egress/types";
 // Fakes
 // --------------------------------------------------------------------------
 
-type FakeFetch = ReturnType<
-  typeof vi.fn<[Request | string, RequestInit?], Promise<Response>>
->;
+type FetchImpl = (input: Request | string, init?: RequestInit) => Promise<Response>;
+type FakeFetch = Mock<FetchImpl>;
 
 function installFakeFetch(): FakeFetch {
-  const fake = vi.fn<[Request | string, RequestInit?], Promise<Response>>(
+  const fake = vi.fn<FetchImpl>(
     async (input) => {
       const url = typeof input === "string" ? input : input.url;
       return new Response(JSON.stringify({ ok: true, fetched: url }), {

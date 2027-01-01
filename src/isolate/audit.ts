@@ -12,7 +12,8 @@ import { ISOLATE_TOOL_NAMES } from "../tools/schemas";
 // rather than silently hanging on a tool call the dispatcher won't
 // answer. Stray `agent.tool_use` events themselves are answered by the
 // SDK's `SessionToolRunner` (returns `Error: Tool '<name>' not found`)
-// — we don't need to hand-roll a fallback here.
+// — we don't need to hand-roll a fallback here. SDK 0.97.1 and later leave
+// such calls unanswered, so `package.json` pins 0.97.0.
 
 interface AgentToolEntry {
   type?: string;

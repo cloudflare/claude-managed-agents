@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 // `src/vpc.generated.ts` is produced at build time from wrangler.jsonc and
 // is empty in a clean checkout. The case-insensitive binding tests below

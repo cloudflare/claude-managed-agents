@@ -96,7 +96,7 @@ export function AgentDetailView({ agentId, navigate }: { agentId: string; naviga
   //   - isolate agents store each tool as a custom tool entry; we just
   //     list the names directly.
   const backend = agent.backend ?? "microvm";
-  let enabledTools: string[] = [];
+  let enabledTools: string[];
   let disabledTools: string[] = [];
   if (backend === "isolate") {
     enabledTools = (agent.tools || [])
