@@ -61,8 +61,13 @@ export function AgentFormView({ agentId, navigate }: { agentId?: string; navigat
   const [toolCatalog, setToolCatalog] = useState<ToolCatalogResponse>(EMPTY_CATALOG);
   const [catalogLoaded, setCatalogLoaded] = useState(false);
   const [catalogFailed, setCatalogFailed] = useState(false);
-  // Without the catalog, saving an existing agent would change its tools.
-  const canSave = !agentId || (catalogLoaded && !catalogFailed);
+  // The agent whose saved settings the form shows, and the one that failed to load.
+  const [loadedAgentId, setLoadedAgentId] = useState<string | null>(null);
+  const [failedAgentId, setFailedAgentId] = useState<string | null>(null);
+  // Saving an edit before everything has loaded would overwrite the agent with
+  // the form's default values, backend or tools.
+  const canSave =
+    !agentId || (catalogLoaded && !catalogFailed && loadedAgentId === agentId);
 
   const fetchDefaults = async (which: AgentBackend): Promise<string> => {
     if (which === "isolate") {
@@ -226,14 +231,16 @@ export function AgentFormView({ agentId, navigate }: { agentId?: string; navigat
     // Wait for the catalog. Without it every stock and server-side tool looks
     // disabled, and saving the form would turn them off.
     if (!agentId || !catalogLoaded) return;
-    Promise.all([
-      api.agent(agentId),
-      api.agentBackend(agentId).catch(() => null),
-    ])
+    // Ignore the answer for an agent that the form no longer shows.
+    let stale = false;
+    setLoadedAgentId(null);
+    setFailedAgentId(null);
+    Promise.all([api.agent(agentId), api.agentBackend(agentId)])
       .then(async ([a, b]) => {
+        if (stale) return;
         setName(a.name || "");
         setModel(modelId(a.model) || "claude-sonnet-4-6");
-        const resolvedBackend: AgentBackend = b?.backend === "isolate" ? "isolate" : "microvm";
+        const resolvedBackend: AgentBackend = b.backend === "isolate" ? "isolate" : "microvm";
         setBackend(resolvedBackend);
 
         // Detect whether the saved system prompt starts with the
@@ -242,6 +249,7 @@ export function AgentFormView({ agentId, navigate }: { agentId?: string; navigat
         const stored = a.system || "";
         try {
           const defaults = await fetchDefaults(resolvedBackend);
+          if (stale) return;
           if (stored.startsWith(defaults)) {
             if (resolvedBackend === "isolate") setIncludeIsolateDefaults(true);
             else setIncludeMicrovmDefaults(true);
@@ -249,6 +257,7 @@ export function AgentFormView({ agentId, navigate }: { agentId?: string; navigat
         } catch {
           // Defaults endpoint is non-critical; fall through with the
           // stored prompt as-is.
+          if (stale) return;
         }
         setSystemPrompt(stored);
 
@@ -307,8 +316,16 @@ export function AgentFormView({ agentId, navigate }: { agentId?: string; navigat
             ]),
           );
         }
+        setLoadedAgentId(agentId);
       })
-      .catch((err: Error) => push(err.message, "error"));
+      .catch((err: Error) => {
+        if (stale) return;
+        setFailedAgentId(agentId);
+        push(err.message, "error");
+      });
+    return () => {
+      stale = true;
+    };
   }, [agentId, catalogLoaded, serverSideNames, toolCatalog.microvmStock, push]);
 
   // Reset catalog selection on backend switch — it's safer than mapping
@@ -635,10 +652,10 @@ export function AgentFormView({ agentId, navigate }: { agentId?: string; navigat
               </div>
             </div>
           </div>
-          {agentId && catalogFailed && (
+          {agentId && (catalogFailed || failedAgentId === agentId) && (
             <p role="alert" style={{ fontSize: "0.8125rem", margin: 0 }}>
-              The tool list could not be loaded, so changes cannot be saved. Reload the page to
-              try again.
+              {catalogFailed ? "The tool list" : "The agent"} could not be loaded, so changes
+              cannot be saved. Reload the page to try again.
             </p>
           )}
           <div className="actions">
